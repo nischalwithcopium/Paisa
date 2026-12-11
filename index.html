@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paisa — Expense Tracker & Budget Planner</title>
+<meta name="claude:search" content="A personal finance app for tracking income, expenses, budgets, savings and future goals in rupees. Has a dashboard, calendar, budget table, goal planner with monthly savings recommendations, tips and charts. Similar to Mint or Walnut. Navy, red and yellow design.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#142B4A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paisa">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--navy:#142B4A;--red:#E74C3C;--yel:#FFC857;--bg:#F4F6F9;--card:#fff;--ink:#142B4A;--mut:#6B7A90;--line:#E3E8EF;--side:#142B4A}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1A2E;--card:#16294A;--ink:#EAF0F8;--mut:#9DB0C8;--line:#243A5E;--side:#0A1628}}
+:root[data-theme="dark"]{--bg:#0C1A2E;--card:#16294A;--ink:#EAF0F8;--mut:#9DB0C8;--line:#243A5E;--side:#0A1628}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-size:15px}
+#root{min-height:100%}
+.app{display:flex;min-height:100vh}
+aside{width:230px;background:var(--side);color:#fff;padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+aside h1{font-size:20px;margin:4px 10px 20px;font-weight:800}aside h1 span{color:var(--yel)}
+.nav{display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border:0;background:none;color:#B9C6DA;font:inherit;font-weight:600;border-radius:10px;cursor:pointer;text-align:left;transition:.15s}
+.nav:hover{background:rgba(255,255,255,.08);color:#fff}.nav.on{background:var(--yel);color:var(--navy)}
+main{flex:1;min-width:0;padding:24px 28px 48px;max-width:1200px}
+.top{display:none}
+h2{font-size:26px;margin:0 0 4px;font-weight:800}.sub{color:var(--mut);margin:0 0 20px}
+h3{font-size:16px;margin:0 0 12px;font-weight:800}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(20,43,74,.07);min-width:0}
+.hero{background:var(--navy);color:#fff}.hero .big{font-size:36px;font-weight:800;margin:6px 0}
+.lab{color:var(--mut);font-size:13px;font-weight:600}.hero .lab{color:#B9C6DA}
+.num{font-size:22px;font-weight:800;margin-top:4px}
+.red{color:var(--red)}.yel{color:#B8860B}@media(prefers-color-scheme:dark){.yel{color:var(--yel)}}
+.btn{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer;background:var(--yel);color:var(--navy);transition:.15s}
+.btn:hover{filter:brightness(.95);transform:translateY(-1px)}.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}.btn.dan{background:var(--red);color:#fff}.btn.sm{padding:6px 10px;font-size:13px}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+input:focus,select:focus,.btn:focus-visible,.nav:focus-visible{outline:2px solid var(--yel);outline-offset:1px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:12px}label>*{margin-top:4px}
+.err{color:var(--red);font-size:12px;font-weight:600}
+.bar{height:10px;background:var(--bg);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;transition:width .4s}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}.grow{flex:1;min-width:0}.grow b,.grow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small,.mut{color:var(--mut)}
+.pill{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:800;white-space:nowrap}
+.ok{background:#DDF3E6;color:#1E7A45}.warn{background:#FFEFC2;color:#8A6200}.over{background:#FADBD8;color:#B03A2E}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-size:13px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal>div{min-height:62px;border-radius:10px;padding:5px;font-size:12px;background:var(--bg);border:2px solid transparent;cursor:pointer;overflow:hidden}
+.cal .h{min-height:0;background:none;text-align:center;font-weight:800;color:var(--mut);cursor:default}.cal .has{background:rgba(255,200,87,.25)}.cal .sel{border-color:var(--navy)}.cal .tdy b{color:var(--red)}
+.modal{position:fixed;inset:0;background:rgba(10,22,40,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.modal .card{width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.tip{border-left:4px solid var(--yel);padding:10px 14px;background:var(--bg);border-radius:0 10px 10px 0;margin-bottom:10px;font-weight:600}.tip.bad{border-color:var(--red)}.tip.good{border-color:#2E9E5E}
+.seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:14px}.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:inherit;font-weight:800;color:var(--mut);cursor:pointer}.seg .on{background:var(--navy);color:#fff}
+.empty{text-align:center;padding:28px;color:var(--mut)}
+svg text{fill:var(--mut);font-size:10px;font-family:inherit}
+@media(max-width:800px){aside{position:fixed;z-index:40;left:-240px;transition:.25s;padding-top:calc(20px + env(safe-area-inset-top,0px))}aside.open{left:0}.top{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:800}main{padding:16px 14px 40px}.g2{grid-template-columns:1fr}.hero .big{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useMemo,useEffect}=React;
+/* ---------- constants & helpers ---------- */
+const INC=['Salary','Freelancing','Business','Gift','Other'];
+const EXP=['Food','Shopping','Transportation','Education','Entertainment','Bills','Healthcare','Rent','Other'];
+const COL=['#142B4A','#E74C3C','#FFC857','#3E6FB0','#8FA8C8','#B03A2E','#D9A21B','#5B7DB1','#9AA5B4'];
+const fmt=n=>(n<0?'-':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const TODAY=iso(new Date());
+const fd=s=>new Date(s+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const uid=()=>Math.random().toString(36).slice(2,9);
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const monthKey=off=>{const d=new Date();d.setMonth(d.getMonth()-off,1);return iso(d).slice(0,7)};
+const weekKey=s=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
+const keyOf=(s,p)=>p==='year'?s.slice(0,4):p==='month'?s.slice(0,7):weekKey(s);
+
+/* Storage layer: swap these two functions for an API/database later */
+const KEY='paisa-v1';
+const loadDb=()=>{try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return demo()};
+const saveDb=db=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const blank=()=>({tx:[],budgets:{_total:0},goals:[],target:0,demo:false});
+function demo(){
+  const t=[];const add=(o,d,type,cat,amount,desc)=>t.push({id:uid(),type,cat,amount,desc,date:monthKey(o)+'-'+String(d).padStart(2,'0')});
+  [0,1,2].forEach(o=>{
+    add(o,1,'income','Salary',42000,'Monthly salary');
+    add(o,8,'income','Freelancing',6000+o*1500,'Logo design project');
+    add(o,2,'expense','Rent',8000,'Hostel / room rent');
+    add(o,3,'expense','Food',900+o*100,'Canteen & groceries');
+    add(o,7,'expense','Food',1100,'Dinner with friends');
+    add(o,10,'expense','Food',o?800:1700,'Weekend eating out');
+    add(o,5,'expense','Shopping',o?1800:3900,o?'Clothes':'Sneakers & clothes');
+    add(o,4,'expense','Transportation',1400+o*200,'Metro card & fuel');
+    add(o,9,'expense','Entertainment',o?700:1900,'Movies & subscriptions');
+    add(o,6,'expense','Bills',1500,'Phone & internet');
+  });
+  const m=new Date();m.setFullYear(m.getFullYear()+1);
+  const m2=new Date();m2.setMonth(m2.getMonth()+8);const m3=new Date();m3.setMonth(m3.getMonth()+18);
+  return{tx:t,demo:true,target:8000,
+   budgets:{_total:30000,Food:5000,Shopping:3000,Transportation:2000,Entertainment:1500,Bills:2000,Rent:8000},
+   goals:[{id:uid(),name:'New laptop',cost:60000,saved:12000,date:iso(m),pri:'High'},{id:uid(),name:'Goa trip',cost:25000,saved:5000,date:iso(m2),pri:'Medium'},{id:uid(),name:'Second-hand bike',cost:90000,saved:6000,date:iso(m3),pri:'Low'}]};
+}
+function buckets(tx,p,n=6){
+  const keys=[];for(let i=0;i<n;i++){const d=new Date();if(p==='week')d.setDate(d.getDate()-7*i);else if(p==='month')d.setMonth(d.getMonth()-i,1);else d.setFullYear(d.getFullYear()-i,0,1);keys.unshift(keyOf(iso(d),p))}
+  return keys.map(k=>{const r=tx.filter(x=>keyOf(x.date,p)===k);
+    return{k,l:p==='month'?new Date(k+'-01T00:00').toLocaleDateString('en-IN',{month:'short'}):p==='year'?k:fd(k).slice(0,6),
+      inc:sum(r.filter(x=>x.type==='income').map(x=>x.amount)),exp:sum(r.filter(x=>x.type==='expense').map(x=>x.amount))}});
+}
+function goalCalc(g,surplus){
+  const rem=Math.max(0,g.cost-g.saved);
+  const days=(new Date(g.date+'T00:00')-new Date(TODAY+'T00:00'))/864e5;
+  const months=Math.max(1,Math.ceil(days/30.44));
+  const monthly=rem/months,weekly=monthly*12/52;
+  let tip='';
+  if(rem===0)tip='Goal funded. Time to buy it!';
+  else if(monthly>surplus){
+    if(surplus>0){const n=Math.ceil(rem/surplus);const d=new Date();d.setMonth(d.getMonth()+n);
+      tip=`Needs more than your ~${fmt(surplus)} monthly surplus. Try moving the date to ${fd(iso(d))} or saving ${fmt(surplus)}/month.`}
+    else tip='Your expenses match your income, so there is no surplus yet. Cut spending or extend the date.';
+  }
+  return{rem,months,monthly,weekly,tip,ok:rem===0||monthly<=surplus,pct:Math.min(100,g.saved/g.cost*100)};
+}
+const PATHS={dash:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',plus:'M12 5v14M5 12h14',minus:'M5 12h14',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',wallet:'M3 7h18v13H3zM3 7l2-3h12M16 13h2',pig:'M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6',goal:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',bulb:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 00-4-10z',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',gear:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3',edit:'M4 20h4L19 9l-4-4L4 16z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',menu:'M3 6h18M3 12h18M3 18h18'};
+const Ic=({n,s=18})=><svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={PATHS[n]}/></svg>;
+
+/* ---------- shared UI ---------- */
+const Card=({children,cls=''})=><div className={'card '+cls}>{children}</div>;
+const Bar=({pct,color})=><div className="bar"><i style={{width:Math.min(100,Math.max(0,pct))+'%',background:color}}/></div>;
+const Empty=({text,children})=><div className="empty"><p>{text}</p>{children}</div>;
+const Page=({t,s,children})=><><h2>{t}</h2><p className="sub">{s}</p>{children}</>;
+function Modal({title,onClose,children}){
+  return <div className="modal" onClick={onClose}><div className="card" role="dialog" aria-label={title} onClick={e=>e.stopPropagation()}><h3>{title}</h3>{children}</div></div>;
+}
+function Confirm({text,onYes,onNo}){
+  return <Modal title="Are you sure?" onClose={onNo}><p>{text}</p><div style={{display:'flex',gap:10,justifyContent:'flex-end'}}><button className="btn sec" onClick={onNo}>Cancel</button><button className="btn dan" onClick={onYes}>Delete</button></div></Modal>;
+}
+function BarChart({data}){
+  const mx=Math.max(1,...data.flatMap(d=>[d.inc,d.exp]));const w=400/data.length;
+  return <svg viewBox="0 0 400 190" width="100%" role="img" aria-label="Income versus expenses">
+    {data.map((d,i)=><g key={d.k}>
+      <rect x={i*w+w*.12} y={160-d.inc/mx*140} width={w*.35} height={d.inc/mx*140} rx="3" fill="#142B4A"/>
+      <rect x={i*w+w*.52} y={160-d.exp/mx*140} width={w*.35} height={d.exp/mx*140} rx="3" fill="#E74C3C"/>
+      <text x={i*w+w/2} y="178" textAnchor="middle">{d.l}</text></g>)}
+    <line x1="0" x2="400" y1="160" y2="160" stroke="currentColor" opacity=".15"/>
+    <text x="0" y="10">{fmt(mx)}</text></svg>;
+}
+function LineChart({data}){
+  const v=data.map(d=>d.inc-d.exp);const mx=Math.max(1,...v.map(Math.abs));const w=400/Math.max(1,data.length-1);
+  const pts=v.map((x,i)=>[data.length>1?i*w:200,90-x/mx*70]);
+  return <svg viewBox="0 0 400 190" width="100%" role="img" aria-label="Savings trend">
+    <line x1="0" x2="400" y1="90" y2="90" stroke="currentColor" opacity=".15"/>
+    <polyline points={pts.map(p=>p.join(',')).join(' ')} fill="none" stroke="#FFC857" strokeWidth="3"/>
+    {pts.map((p,i)=><g key={i}><circle cx={p[0]} cy={p[1]} r="4" fill="#142B4A"/><text x={p[0]} y="182" textAnchor="middle">{data[i].l}</text></g>)}</svg>;
+}
+function Donut({items}){
+  const tot=sum(items.map(i=>i.v));let off=0;const R=15.9;
+  return <div style={{display:'flex',gap:16,alignItems:'center',flexWrap:'wrap'}}>
+    <svg viewBox="0 0 36 36" width="150" height="150" role="img" aria-label="Spending by category">
+      {items.map((it,i)=>{const p=it.v/tot*100;const el=<circle key={it.n} cx="18" cy="18" r={R} fill="none" stroke={COL[EXP.indexOf(it.n)%COL.length]} strokeWidth="5" strokeDasharray={`${p} ${100-p}`} strokeDashoffset={25-off}/>;off+=p;return el})}</svg>
+    <div style={{flex:1,minWidth:140}}>{items.map(it=><div key={it.n} className="row" style={{padding:'5px 0'}}><i className="dot" style={{background:COL[EXP.indexOf(it.n)%COL.length]}}/><span className="grow">{it.n}</span><b>{fmt(it.v)}</b></div>)}</div></div>;
+}
+function TxRow({t,onEdit,onDel}){
+  const inc=t.type==='income';
+  return <div className="row"><i className="dot" style={{background:inc?'#FFC857':'#E74C3C'}}/>
+    <div className="grow"><b>{t.desc}</b><small>{t.cat} · {fd(t.date)}</small></div>
+    <b className={inc?'yel':'red'}>{inc?'+':'-'}{fmt(t.amount)}</b>
+    {onEdit&&<><button className="btn sec sm" aria-label="Edit" onClick={()=>onEdit(t)}><Ic n="edit" s={14}/></button><button className="btn sec sm" aria-label="Delete" onClick={()=>onDel(t)}><Ic n="trash" s={14}/></button></>}</div>;
+}
+function TxForm({type,init,onSave,onCancel}){
+  const cats=type==='income'?INC:EXP;
+  const [f,setF]=useState(init||{amount:'',cat:cats[0],desc:'',date:TODAY});const [e,setE]=useState({});
+  const set=k=>ev=>setF({...f,[k]:ev.target.value});
+  const submit=()=>{const er={};
+    if(!(parseFloat(f.amount)>0))er.amount='Enter an amount greater than 0.';
+    if(!f.desc.trim())er.desc='Add a short description.';
+    if(!f.date)er.date='Pick a date.';
+    setE(er);if(Object.keys(er).length)return;
+    onSave({...f,type,amount:Math.round(parseFloat(f.amount)*100)/100,desc:f.desc.trim()});
+    if(!init)setF({amount:'',cat:cats[0],desc:'',date:TODAY});};
+  return <div>
+    <label>Amount (₹)<input type="number" min="0" step="0.01" value={f.amount} onChange={set('amount')} placeholder="0"/>{e.amount&&<span className="err">{e.amount}</span>}</label>
+    <label>Category<select value={f.cat} onChange={set('cat')}>{cats.map(c=><option key={c}>{c}</option>)}</select></label>
+    <label>Description<input value={f.desc} onChange={set('desc')} placeholder={type==='income'?'e.g. October salary':'e.g. Lunch at canteen'}/>{e.desc&&<span className="err">{e.desc}</span>}</label>
+    <label>Date<input type="date" value={f.date} onChange={set('date')}/>{e.date&&<span className="err">{e.date}</span>}</label>
+    <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}>{onCancel&&<button className="btn sec" onClick={onCancel}>Cancel</button>}<button className="btn" onClick={submit}>{init?'Save changes':type==='income'?'Add income':'Add expense'}</button></div></div>;
+}
+
+/* ---------- pages ---------- */
+function Dashboard({d,go}){
+  const bk=buckets(d.tx,'month');const cur=bk[bk.length-1];const mb=d.budgets._total||0;
+  const recent=[...d.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  const sp=d.target?Math.max(0,cur.inc-cur.exp)/d.target*100:0;
+  const goals=[...d.goals].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  return <Page t="Dashboard" s={'Your money at a glance — '+new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'})}>
+    <div className="grid g4" style={{marginBottom:16}}>
+      <Card cls="hero"><div className="lab">Total balance</div><div className={'big'} style={{color:d.balance<0?'#FF8A7D':'#fff'}}>{fmt(d.balance)}</div><div className="lab">{fmt(d.free)} free after savings goals</div></Card>
+      <Card><div className="lab">Money received</div><div className="num">{fmt(d.income)}</div></Card>
+      <Card><div className="lab">Money spent</div><div className="num red">{fmt(d.spent)}</div></Card>
+      <Card><div className="lab">Total savings</div><div className="num yel">{fmt(d.alloc)}</div><small>allocated to goals</small></Card>
+    </div>
+    <div className="grid g2" style={{marginBottom:16}}>
+      <Card><h3>Monthly budget</h3><div className="lab">Spent {fmt(cur.exp)} of {mb?fmt(mb):'—'}</div>
+        {mb?<><div className="num" style={{margin:'6px 0 10px'}} >{fmt(mb-cur.exp)} <small>remaining</small></div><Bar pct={cur.exp/mb*100} color={cur.exp>mb?'#E74C3C':'#142B4A'}/></>:<Empty text="No monthly budget yet."><button className="btn sm" onClick={()=>go('budget')}>Set a budget</button></Empty>}</Card>
+      <Card><h3>Savings progress this month</h3>{d.target?<><div className="num yel">{fmt(Math.max(0,cur.inc-cur.exp))} <small>of {fmt(d.target)} target</small></div><div style={{marginTop:10}}><Bar pct={sp} color="#FFC857"/></div></>:<Empty text="Set a monthly savings target."><button className="btn sm" onClick={()=>go('savings')}>Set target</button></Empty>}</Card>
+    </div>
+    <div className="grid g2">
+      <Card><h3>Income vs expenses</h3>{d.tx.length?<BarChart data={bk}/>:<Empty text="Add transactions to see your chart."/>}<small>Navy = income, red = expenses</small></Card>
+      <Card><h3>Upcoming goals</h3>{goals.length?goals.map(g=>{const c=goalCalc(g,d.surplus);return <div key={g.id} style={{marginBottom:12}}><div style={{display:'flex',justifyContent:'space-between'}}><b>{g.name}</b><small>{fd(g.date)}</small></div><Bar pct={c.pct} color="#FFC857"/></div>}):<Empty text="Nothing planned yet."><button className="btn sm" onClick={()=>go('goals')}>Add a goal</button></Empty>}</Card>
+      <Card><h3>Recent transactions</h3>{recent.length?recent.map(t=><TxRow key={t.id} t={t}/>):<Empty text="No transactions yet."/>}<button className="btn sec sm" onClick={()=>go('tx')}>View all</button></Card>
+    </div></Page>;
+}
+function Entry({type,d,api}){
+  const [edit,setEdit]=useState(null);const [del,setDel]=useState(null);
+  const list=d.tx.filter(t=>t.type===type).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+  return <Page t={type==='income'?'Add income':'Add expense'} s={type==='income'?'Record money you received. Your balance goes up.':'Record what you spent. Your balance goes down.'}>
+    <div className="grid g2"><Card><TxForm type={type} onSave={api.add}/></Card>
+    <Card><h3>Latest {type==='income'?'income':'expenses'}</h3>{list.length?list.map(t=><TxRow key={t.id} t={t} onEdit={setEdit} onDel={setDel}/>):<Empty text="Nothing recorded yet."/>}</Card></div>
+    {edit&&<Modal title="Edit transaction" onClose={()=>setEdit(null)}><TxForm type={edit.type} init={{...edit,amount:String(edit.amount)}} onCancel={()=>setEdit(null)} onSave={v=>{api.upd(edit.id,v);setEdit(null)}}/></Modal>}
+    {del&&<Confirm text={`Delete "${del.desc}" (${fmt(del.amount)})?`} onNo={()=>setDel(null)} onYes={()=>{api.del(del.id);setDel(null)}}/>}</Page>;
+}
+function Transactions({d,api}){
+  const [q,setQ]=useState('');const [ty,setTy]=useState('all');const [cat,setCat]=useState('all');const [mo,setMo]=useState('');const [so,setSo]=useState('new');
+  const [edit,setEdit]=useState(null);const [del,setDel]=useState(null);
+  const list=d.tx.filter(t=>(ty==='all'||t.type===ty)&&(cat==='all'||t.cat===cat)&&(!mo||t.date.startsWith(mo))&&(t.desc+t.cat).toLowerCase().includes(q.toLowerCase()))
+    .sort((a,b)=>so==='new'?b.date.localeCompare(a.date):a.date.localeCompare(b.date));
+  return <Page t="Transactions" s={list.length+' transactions found'}><Card>
+    <div className="filters"><input placeholder="Search…" aria-label="Search" value={q} onChange={e=>setQ(e.target.value)}/>
+      <select value={ty} onChange={e=>setTy(e.target.value)} aria-label="Type"><option value="all">Income & expenses</option><option value="income">Income</option><option value="expense">Expenses</option></select>
+      <select value={cat} onChange={e=>setCat(e.target.value)} aria-label="Category"><option value="all">All categories</option>{[...new Set([...INC,...EXP])].map(c=><option key={c}>{c}</option>)}</select>
+      <input type="month" value={mo} onChange={e=>setMo(e.target.value)} aria-label="Month"/>
+      <select value={so} onChange={e=>setSo(e.target.value)} aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select></div>
+    {list.length?list.map(t=><TxRow key={t.id} t={t} onEdit={setEdit} onDel={setDel}/>):<Empty text="No transactions match these filters."/>}</Card>
+    {edit&&<Modal title="Edit transaction" onClose={()=>setEdit(null)}><TxForm type={edit.type} init={{...edit,amount:String(edit.amount)}} onCancel={()=>setEdit(null)} onSave={v=>{api.upd(edit.id,v);setEdit(null)}}/></Modal>}
+    {del&&<Confirm text={`Delete "${del.desc}" (${fmt(del.amount)})?`} onNo={()=>setDel(null)} onYes={()=>{api.del(del.id);setDel(null)}}/>}</Page>;
+}
+function Calendar({d}){
+  const [m,setM]=useState(TODAY.slice(0,7));const [sel,setSel]=useState(TODAY);
+  const first=new Date(m+'-01T00:00');const lead=(first.getDay()+6)%7;const days=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+  const shift=n=>{const x=new Date(first);x.setMonth(x.getMonth()+n,1);setM(iso(x).slice(0,7))};
+  const byDay=ds=>d.tx.filter(t=>t.date===ds);
+  const mt=d.tx.filter(t=>t.date.startsWith(m));
+  const inc=sum(mt.filter(t=>t.type==='income').map(t=>t.amount)),exp=sum(mt.filter(t=>t.type==='expense').map(t=>t.amount));
+  const sd=byDay(sel);
+  return <Page t="Calendar" s="See what came in and went out, day by day.">
+    <div className="grid g2"><Card>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}><button className="btn sec sm" onClick={()=>shift(-1)} aria-label="Previous month">‹</button><h3 style={{margin:0}}>{first.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</h3><button className="btn sec sm" onClick={()=>shift(1)} aria-label="Next month">›</button></div>
+      <div className="cal">{['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=><div key={x} className="h">{x}</div>)}
+        {Array(lead).fill(0).map((_,i)=><div key={'e'+i} className="h"/>)}
+        {Array.from({length:days},(_,i)=>{const ds=m+'-'+String(i+1).padStart(2,'0');const tx=byDay(ds);const e=sum(tx.filter(t=>t.type==='expense').map(t=>t.amount));const n=sum(tx.filter(t=>t.type==='income').map(t=>t.amount));
+          return <div key={ds} className={(tx.length?'has ':'')+(sel===ds?'sel ':'')+(ds===TODAY?'tdy':'')} onClick={()=>setSel(ds)}><b>{i+1}</b>{n>0&&<div className="yel">+{Math.round(n/1000*10)/10}k</div>}{e>0&&<div className="red">-{e>=1000?Math.round(e/100)/10+'k':e}</div>}</div>})}</div></Card>
+    <div><Card cls="" ><h3>Month summary</h3><div className="row"><span className="grow">Income</span><b className="yel">{fmt(inc)}</b></div><div className="row"><span className="grow">Expenses</span><b className="red">{fmt(exp)}</b></div><div className="row"><span className="grow">Net</span><b>{fmt(inc-exp)}</b></div></Card>
+      <div style={{height:16}}/><Card><h3>{fd(sel)}</h3>{sd.length?<><small>Spent that day: {fmt(sum(sd.filter(t=>t.type==='expense').map(t=>t.amount)))}</small>{sd.map(t=><TxRow key={t.id} t={t}/>)}</>:<Empty text="No transactions on this day."/>}</Card></div></div></Page>;
+}
+const status=(b,s)=>{const p=s/b;return p>1?['Over Budget','over']:p>=.8?['Warning','warn']:['On Track','ok']};
+function BudgetPage({d,setDb}){
+  const mk=TODAY.slice(0,7);const spent=c=>sum(d.tx.filter(t=>t.type==='expense'&&t.cat===c&&t.date.startsWith(mk)).map(t=>t.amount));
+  const tot=sum(d.tx.filter(t=>t.type==='expense'&&t.date.startsWith(mk)).map(t=>t.amount));
+  const setB=(c,v)=>setDb(x=>({...x,budgets:{...x.budgets,[c]:Math.max(0,parseFloat(v)||0)}}));
+  const rows=EXP.filter(c=>d.budgets[c]>0);const mb=d.budgets._total;
+  return <Page t="Budget planner" s="Set limits for this month. Spent amounts come from your real transactions.">
+    <div className="grid g2" style={{marginBottom:16}}><Card><h3>Monthly spending budget</h3><label>Total budget (₹)<input type="number" min="0" defaultValue={mb||''} key={mb} onBlur={e=>setB('_total',e.target.value)} placeholder="e.g. 30000"/></label>
+      {mb>0&&<><Bar pct={tot/mb*100} color={tot>mb?'#E74C3C':'#142B4A'}/><p>{fmt(tot)} spent · <b className={mb-tot<0?'red':''}>{fmt(mb-tot)} remaining</b></p></>}</Card>
+      <Card><h3>Warnings</h3>{[...(mb>0&&tot>mb?[['bad','Total spending is over your monthly budget.']]:mb>0&&tot>=mb*.8?[['','You have used over 80% of your monthly budget.']]:[]),...rows.filter(c=>spent(c)/d.budgets[c]>=.8).map(c=>[spent(c)>d.budgets[c]?'bad':'',`${c}: ${spent(c)>d.budgets[c]?'over budget by '+fmt(spent(c)-d.budgets[c]):'close to the limit'}.`])].map((w,i)=><div key={i} className={'tip '+w[0]}>{w[1]}</div>)}
+        {!(mb>0&&tot>=mb*.8)&&!rows.some(c=>spent(c)/d.budgets[c]>=.8)&&<small>All budgets are healthy.</small>}</Card></div>
+    <Card><h3>Category budgets</h3><div className="tbl"><table><thead><tr><th>Category</th><th>Budget (₹)</th><th>Spent</th><th>Remaining</th><th>Status</th></tr></thead><tbody>
+      {EXP.map(c=>{const b=d.budgets[c]||0,s=spent(c),st=b?status(b,s):null;return <tr key={c}><td><b>{c}</b></td><td style={{width:130}}><input type="number" min="0" defaultValue={b||''} key={c+b} onBlur={e=>setB(c,e.target.value)} placeholder="Not set"/></td><td>{fmt(s)}</td><td className={b-s<0?'red':''}>{b?fmt(b-s):'—'}</td><td>{st?<span className={'pill '+st[1]}>{st[0]}</span>:<small>No budget</small>}</td></tr>})}</tbody></table></div></Card></Page>;
+}
+function Savings({d,setDb,api}){
+  const bk=buckets(d.tx,'month');const cur=bk[bk.length-1];const ms=cur.inc-cur.exp;
+  return <Page t="Savings" s="Your balance is split into money set aside for goals and money you can spend.">
+    <div className="grid g4" style={{marginBottom:16}}>
+      <Card><div className="lab">Total accumulated savings</div><div className="num yel">{fmt(d.balance)}</div><small>income minus expenses</small></Card>
+      <Card><div className="lab">Set aside for goals</div><div className="num">{fmt(d.alloc)}</div></Card>
+      <Card><div className="lab">Available balance</div><div className={'num '+(d.free<0?'red':'')}>{fmt(d.free)}</div></Card>
+      <Card><div className="lab">Saved this month</div><div className={'num '+(ms<0?'red':'')}>{fmt(ms)}</div></Card></div>
+    <div className="grid g2"><Card><h3>Monthly savings target</h3><label>Target (₹)<input type="number" min="0" defaultValue={d.target||''} key={d.target} onBlur={e=>setDb(x=>({...x,target:Math.max(0,parseFloat(e.target.value)||0)}))} placeholder="e.g. 8000"/></label>
+      {d.target>0&&<><Bar pct={Math.max(0,ms)/d.target*100} color="#FFC857"/><p>{Math.round(Math.max(0,ms)/d.target*100)}% of target reached this month</p></>}</Card>
+      <Card><h3>Savings trend</h3>{d.tx.length?<LineChart data={bk}/>:<Empty text="No data yet."/>}</Card></div>
+    <Card cls=""><h3>Goal savings</h3>{d.goals.length?d.goals.map(g=><div key={g.id} style={{marginBottom:12}}><div style={{display:'flex',justifyContent:'space-between'}}><b>{g.name}</b><span>{fmt(g.saved)} / {fmt(g.cost)}</span></div><Bar pct={g.saved/g.cost*100} color="#FFC857"/></div>):<Empty text="Add a goal to start setting money aside."/>}</Card></Page>;
+}
+function Goals({d,api}){
+  const [form,setForm]=useState(null);const [add,setAdd]=useState(null);const [del,setDel]=useState(null);
+  const blankG={name:'',cost:'',saved:'0',date:'',pri:'Medium'};
+  const goals=[...d.goals].sort((a,b)=>['High','Medium','Low'].indexOf(a.pri)-['High','Medium','Low'].indexOf(b.pri));
+  return <Page t="My financial goals" s="Plan what you want to buy and how much to save each month.">
+    <button className="btn" style={{marginBottom:16}} onClick={()=>setForm({...blankG})}>+ New goal</button>
+    {goals.length?<div className="grid g2">{goals.map(g=>{const c=goalCalc(g,d.surplus);return <Card key={g.id}>
+      <div style={{display:'flex',justifyContent:'space-between',gap:8}}><h3>{g.name}</h3><span className={'pill '+(g.pri==='High'?'over':g.pri==='Medium'?'warn':'ok')}>{g.pri}</span></div>
+      <Bar pct={c.pct} color="#FFC857"/><p className="mut" style={{margin:'6px 0 12px'}}>{Math.round(c.pct)}% saved · target {fd(g.date)}</p>
+      {[['Goal amount',fmt(g.cost)],['Already saved',fmt(g.saved)],['Remaining',fmt(c.rem)],['Time left',c.months+' month'+(c.months>1?'s':'')],['Monthly saving needed',fmt(c.monthly)],['Weekly saving needed','≈ '+fmt(c.weekly)]].map(r=><div key={r[0]} className="row" style={{padding:'6px 0'}}><span className="grow mut">{r[0]}</span><b>{r[1]}</b></div>)}
+      {c.tip?<div className={'tip '+(c.rem?'bad':'good')} style={{marginTop:10}}>{c.tip}</div>:<div className="tip good" style={{marginTop:10}}>On track with your current surplus.</div>}
+      <div style={{display:'flex',gap:8,marginTop:6}}><button className="btn sm" onClick={()=>setAdd({g,v:'',e:''})}>Add savings</button><button className="btn sec sm" onClick={()=>setForm({...g,cost:String(g.cost),saved:String(g.saved)})}>Edit</button><button className="btn sec sm" onClick={()=>setDel(g)}>Delete</button></div></Card>})}</div>
+    :<Card><Empty text="No goals yet. Dream big: a laptop, a trip, a bike."/></Card>}
+    {form&&<GoalForm init={form} onClose={()=>setForm(null)} onSave={g=>{api.saveGoal(g);setForm(null)}}/>}
+    {add&&<Modal title={'Add savings to '+add.g.name} onClose={()=>setAdd(null)}><p className="mut">Available to set aside: {fmt(d.free)}</p>
+      <label>Amount (₹)<input type="number" min="0" value={add.v} onChange={e=>setAdd({...add,v:e.target.value,e:''})}/>{add.e&&<span className="err">{add.e}</span>}</label>
+      <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}><button className="btn sec" onClick={()=>setAdd(null)}>Cancel</button><button className="btn" onClick={()=>{const v=parseFloat(add.v);if(!(v>0))return setAdd({...add,e:'Enter an amount greater than 0.'});if(v>d.free)return setAdd({...add,e:'That is more than your available balance.'});api.saveGoal({...add.g,saved:add.g.saved+v});setAdd(null)}}>Save</button></div></Modal>}
+    {del&&<Confirm text={`Delete goal "${del.name}"? Its saved amount returns to your available balance.`} onNo={()=>setDel(null)} onYes={()=>{api.delGoal(del.id);setDel(null)}}/>}</Page>;
+}
+function GoalForm({init,onSave,onClose}){
+  const [f,setF]=useState(init);const [e,setE]=useState('');const set=k=>ev=>setF({...f,[k]:ev.target.value});
+  const go=()=>{const cost=parseFloat(f.cost),saved=parseFloat(f.saved||0);
+    if(!f.name.trim())return setE('Name your goal.');if(!(cost>0))return setE('Enter an estimated cost above 0.');if(!(saved>=0))return setE('Saved amount cannot be negative.');
+    if(!f.date||f.date<=TODAY)return setE('Pick a target date in the future.');
+    onSave({...f,name:f.name.trim(),cost,saved,id:f.id||uid()})};
+  return <Modal title={init.id?'Edit goal':'New goal'} onClose={onClose}>
+    <label>Goal name<input value={f.name} onChange={set('name')} placeholder="e.g. New laptop"/></label>
+    <label>Estimated cost (₹)<input type="number" min="0" value={f.cost} onChange={set('cost')}/></label>
+    <label>Already saved (₹)<input type="number" min="0" value={f.saved} onChange={set('saved')}/></label>
+    <label>Target date<input type="date" value={f.date} onChange={set('date')}/></label>
+    <label>Priority<select value={f.pri} onChange={set('pri')}>{['Low','Medium','High'].map(p=><option key={p}>{p}</option>)}</select></label>
+    {e&&<p className="err">{e}</p>}<div style={{display:'flex',gap:10,justifyContent:'flex-end'}}><button className="btn sec" onClick={onClose}>Cancel</button><button className="btn" onClick={go}>Save goal</button></div></Modal>;
+}
+function Tips({d}){
+  const m=TODAY.slice(0,7),p=monthKey(1);const by=(k,c)=>sum(d.tx.filter(t=>t.type==='expense'&&t.cat===c&&t.date.startsWith(k)).map(t=>t.amount));
+  const tips=[];
+  EXP.forEach(c=>{const a=by(m,c),b=by(p,c);if(b>0&&a>b*1.2)tips.push(['bad',`You spent ${Math.round((a/b-1)*100)}% more on ${c.toLowerCase()} this month than last month.`]);
+    const bud=d.budgets[c];if(bud>0&&a>bud)tips.push(['bad',`Your ${c.toLowerCase()} spending is over its ${fmt(bud)} budget by ${fmt(a-bud)}.`])});
+  const disc=by(m,'Shopping')+by(m,'Entertainment');if(disc>0)tips.push(['',`You could save about ${fmt(disc*.15)} by trimming shopping and entertainment by 15%.`]);
+  if(by(m,'Entertainment')>by(p,'Entertainment')&&by(p,'Entertainment')>0)tips.push(['','Consider reducing entertainment expenses for the rest of this month.']);
+  d.goals.forEach(g=>{const c=goalCalc(g,d.surplus);if(c.rem>0)tips.push([c.ok?'good':'bad',c.ok?`You are on track to reach your "${g.name}" goal. Save ${fmt(c.monthly)} a month.`:`"${g.name}" needs ${fmt(c.monthly)} a month, more than your usual surplus of ${fmt(d.surplus)}.`])});
+  if(d.target>0){const bk=buckets(d.tx,'month');const cur=bk[bk.length-1];if(cur.inc-cur.exp<d.target)tips.push(['',`You are ${fmt(d.target-(cur.inc-cur.exp))} short of this month's savings target.`])}
+  return <Page t="Budget tips" s="Suggestions built from your own spending, updated as you add transactions.">
+    {tips.length?tips.map((t,i)=><div key={i} className={'tip '+t[0]}>{t[1]}</div>):<Card><Empty text="Add a few transactions and budgets and tips will appear here."/></Card>}</Page>;
+}
+function Reports({d}){
+  const [p,setP]=useState('month');const bk=buckets(d.tx,p);const last=bk[bk.length-1].k;
+  const cats=EXP.map(c=>({n:c,v:sum(d.tx.filter(t=>t.type==='expense'&&t.cat===c&&keyOf(t.date,p)===last).map(t=>t.amount))})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  const cur=bk[bk.length-1];const mk=TODAY.slice(0,7);
+  const util=EXP.filter(c=>d.budgets[c]>0).map(c=>({c,b:d.budgets[c],s:sum(d.tx.filter(t=>t.type==='expense'&&t.cat===c&&t.date.startsWith(mk)).map(t=>t.amount))}));
+  return <Page t="Reports & analytics" s="Trends across your income, spending and savings.">
+    <div className="seg">{['week','month','year'].map(x=><button key={x} className={p===x?'on':''} onClick={()=>setP(x)}>{x[0].toUpperCase()+x.slice(1)}ly</button>)}</div>
+    <div className="grid g2">
+      <Card><h3>Income vs expenses</h3><BarChart data={bk}/></Card>
+      <Card><h3>Spending by category</h3>{cats.length?<Donut items={cats}/>:<Empty text="No expenses in this period."/>}</Card>
+      <Card><h3>Savings trend</h3><LineChart data={bk}/></Card>
+      <Card><h3>Budget utilisation (this month)</h3>{util.length?util.map(u=><div key={u.c} style={{marginBottom:10}}><div style={{display:'flex',justifyContent:'space-between'}}><span>{u.c}</span><small>{Math.round(u.s/u.b*100)}%</small></div><Bar pct={u.s/u.b*100} color={u.s>u.b?'#E74C3C':u.s/u.b>=.8?'#FFC857':'#142B4A'}/></div>):<Empty text="Set category budgets to see usage."/>}</Card>
+      <Card><h3>Summary for this {p}</h3><div className="row"><span className="grow">Income</span><b className="yel">{fmt(cur.inc)}</b></div><div className="row"><span className="grow">Expenses</span><b className="red">{fmt(cur.exp)}</b></div><div className="row"><span className="grow">Net savings</span><b>{fmt(cur.inc-cur.exp)}</b></div><div className="row"><span className="grow">Highest spending</span><b>{cats[0]?cats[0].n+' ('+fmt(cats[0].v)+')':'—'}</b></div></Card>
+      <Card><h3>All-time totals</h3><div className="row"><span className="grow">Total income</span><b className="yel">{fmt(d.income)}</b></div><div className="row"><span className="grow">Total expenses</span><b className="red">{fmt(d.spent)}</b></div><div className="row"><span className="grow">Transactions</span><b>{d.tx.length}</b></div></Card></div></Page>;
+}
+function Settings({d,setDb}){
+  const [c,setC]=useState(null);
+  return <Page t="Settings" s="Manage your data. Everything is stored in this browser.">
+    <Card><h3>Data</h3><p className="mut">Currency: Indian Rupee (₹). {d.demo?'You are viewing demo data.':''}</p>
+      <div style={{display:'flex',gap:10,flexWrap:'wrap'}}><button className="btn" onClick={()=>setC('demo')}>Load demo data</button><button className="btn dan" onClick={()=>setC('clear')}>Clear all data</button></div></Card>
+    {c&&<Modal title={c==='clear'?'Clear all data?':'Load demo data?'} onClose={()=>setC(null)}><p>{c==='clear'?'This removes every transaction, budget and goal.':'This replaces your current data with sample data.'}</p><div style={{display:'flex',gap:10,justifyContent:'flex-end'}}><button className="btn sec" onClick={()=>setC(null)}>Cancel</button><button className={'btn '+(c==='clear'?'dan':'')} onClick={()=>{setDb(c==='clear'?blank():demo());setC(null)}}>{c==='clear'?'Clear everything':'Load demo'}</button></div></Modal>}</Page>;
+}
+
+/* ---------- app shell ---------- */
+const NAV=[['dash','Dashboard','dash'],['inc','Add Income','plus'],['exp','Add Expense','minus'],['tx','Transactions','list'],['cal','Calendar','cal'],['budget','Budget Planner','wallet'],['savings','Savings','pig'],['goals','My Financial Goals','goal'],['tips','Budget Tips','bulb'],['rep','Reports & Analytics','chart'],['set','Settings','gear']];
+function App(){
+  const [db,setDb]=useState(loadDb);const [pg,setPg]=useState('dash');const [open,setOpen]=useState(false);
+  useEffect(()=>saveDb(db),[db]);
+  const d=useMemo(()=>{
+    const income=sum(db.tx.filter(t=>t.type==='income').map(t=>t.amount)),spent=sum(db.tx.filter(t=>t.type==='expense').map(t=>t.amount));
+    const alloc=sum(db.goals.map(g=>g.saved)),b3=buckets(db.tx,'month',3);
+    return{...db,income,spent,balance:income-spent,alloc,free:income-spent-alloc,surplus:Math.max(0,sum(b3.map(b=>b.inc-b.exp))/3)};
+  },[db]);
+  const api={
+    add:t=>setDb(x=>({...x,tx:[{...t,id:uid()},...x.tx]})),
+    upd:(id,t)=>setDb(x=>({...x,tx:x.tx.map(o=>o.id===id?{...t,id}:o)})),
+    del:id=>setDb(x=>({...x,tx:x.tx.filter(o=>o.id!==id)})),
+    saveGoal:g=>setDb(x=>({...x,goals:x.goals.some(o=>o.id===g.id)?x.goals.map(o=>o.id===g.id?g:o):[...x.goals,g]})),
+    delGoal:id=>setDb(x=>({...x,goals:x.goals.filter(o=>o.id!==id)}))};
+  const go=p=>{setPg(p);setOpen(false);window.scrollTo(0,0)};
+  const V={dash:<Dashboard d={d} go={go}/>,inc:<Entry type="income" d={d} api={api}/>,exp:<Entry type="expense" d={d} api={api}/>,tx:<Transactions d={d} api={api}/>,cal:<Calendar d={d}/>,budget:<BudgetPage d={d} setDb={setDb}/>,savings:<Savings d={d} setDb={setDb} api={api}/>,goals:<Goals d={d} api={api}/>,tips:<Tips d={d}/>,rep:<Reports d={d}/>,set:<Settings d={d} setDb={setDb}/>};
+  return <div className="app">
+    <aside className={open?'open':''}><h1>Paisa<span>.</span></h1>{NAV.map(n=><button key={n[0]} className={'nav '+(pg===n[0]?'on':'')} onClick={()=>go(n[0])}><Ic n={n[2]}/>{n[1]}</button>)}</aside>
+    <main><div className="top"><button className="btn sec sm" aria-label="Menu" onClick={()=>setOpen(!open)}><Ic n="menu"/></button>Paisa</div>{V[pg]}</main></div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
