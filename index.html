@@ -86,7 +86,7 @@ const weekKey=s=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()-(d.getDay()
 const keyOf=(s,p)=>p==='year'?s.slice(0,4):p==='month'?s.slice(0,7):weekKey(s);
 
 /* Storage layer: Firebase Auth (username login) + Firestore (one document per user) */
-const FB={apiKey:'PASTE_API_KEY',authDomain:'PASTE_AUTH_DOMAIN',projectId:'PASTE_PROJECT_ID',appId:'PASTE_APP_ID'};
+const FB={apiKey:'AIzaSyDw-1pBBV6VzH_NEANgr-xi7nQ9aiGApZY',authDomain:'paisa-c6cb1.firebaseapp.com',projectId:'paisa-c6cb1',appId:'1:165339228689:web:4af86a8150ababc70f9fb0'};
 const FB_READY=!FB.apiKey.startsWith('PASTE');
 let auth,fs;
 if(FB_READY){firebase.initializeApp(FB);auth=firebase.auth();fs=firebase.firestore();}
