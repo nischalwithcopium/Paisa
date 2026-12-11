@@ -352,10 +352,37 @@ function Reports({d}){
       <Card><h3>Summary for this {p}</h3><div className="row"><span className="grow">Income</span><b className="yel">{fmt(cur.inc)}</b></div><div className="row"><span className="grow">Expenses</span><b className="red">{fmt(cur.exp)}</b></div><div className="row"><span className="grow">Net savings</span><b>{fmt(cur.inc-cur.exp)}</b></div><div className="row"><span className="grow">Highest spending</span><b>{cats[0]?cats[0].n+' ('+fmt(cats[0].v)+')':'—'}</b></div></Card>
       <Card><h3>All-time totals</h3><div className="row"><span className="grow">Total income</span><b className="yel">{fmt(d.income)}</b></div><div className="row"><span className="grow">Total expenses</span><b className="red">{fmt(d.spent)}</b></div><div className="row"><span className="grow">Transactions</span><b>{d.tx.length}</b></div></Card></div></Page>;
 }
+function AccountCard({user,logout}){
+  const pseudo=(user.email||'').endsWith('@paisa.local');
+  const [em,setEm]=useState('');const [pw,setPw]=useState('');const [m,setM]=useState(null);const [busy,setBusy]=useState(false);
+  const save=async()=>{
+    const mail=em.trim();
+    if(!/^\S+@\S+\.\S+$/.test(mail))return setM(['err','Enter a valid email address.']);
+    if(!pw)return setM(['err','Enter your current password to confirm.']);
+    setBusy(true);setM(null);
+    try{
+      await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,pw));
+      await user.verifyBeforeUpdateEmail(mail);
+      setM(['ok','We sent a verification link to '+mail+'. Open it to finish. After that, log in with this email and your current password. "Forgot password?" will then work.']);setPw('');
+    }catch(x){const c=x.code||'';
+      setM(['err',c==='auth/wrong-password'||c==='auth/invalid-credential'?'Wrong password.':c==='auth/email-already-in-use'?'That email is already used by another account.':c==='auth/invalid-email'?'That email address is not valid.':c==='auth/too-many-requests'?'Too many attempts. Try again later.':'Could not send the verification email. Please try again.'])}
+    setBusy(false);
+  };
+  return <Card><h3>Account</h3>
+    <p className="mut">Signed in as <b>{user.displayName||user.email.split('@')[0]}</b>. Your data syncs to your account on every device.</p>
+    {pseudo?<>
+      <p><b>Add a recovery email</b><br/><small>Without one, a forgotten password cannot be reset. After you verify it, you will log in with this email instead of your username.</small></p>
+      <label>Email<input type="email" value={em} onChange={e=>setEm(e.target.value)} autoComplete="email"/></label>
+      <label>Current password<input type="password" value={pw} onChange={e=>setPw(e.target.value)} autoComplete="current-password"/></label>
+      {m&&<div className={m[0]==='err'?'err':'tip good'}>{m[1]}</div>}
+      <button className="btn" disabled={busy} onClick={save}>{busy?'Please wait…':'Send verification email'}</button>{' '}
+    </>:<p>Recovery email: <b>{user.email}</b><br/><small>Log in with this email. Use "Forgot password?" on the login screen if you need a reset.</small></p>}
+    <button className="btn sec" onClick={logout}>Log out</button></Card>;
+}
 function Settings({d,setDb,user,logout}){
   const [c,setC]=useState(null);
   return <Page t="Settings" s="Manage your data. Everything is stored in this browser.">
-    <Card><h3>Account</h3><p className="mut">Signed in as <b>{user.displayName||user.email.split('@')[0]}</b>. Your data syncs to your account on every device.</p><button className="btn sec" onClick={logout}>Log out</button></Card><div style={{height:16}}/><Card><h3>Data</h3><p className="mut">Currency: Indian Rupee (₹). {d.demo?'You are viewing demo data.':''}</p>
+    <AccountCard user={user} logout={logout}/><div style={{height:16}}/><Card><h3>Data</h3><p className="mut">Currency: Indian Rupee (₹). {d.demo?'You are viewing demo data.':''}</p>
       <div style={{display:'flex',gap:10,flexWrap:'wrap'}}><button className="btn" onClick={()=>setC('demo')}>Load demo data</button><button className="btn dan" onClick={()=>setC('clear')}>Clear all data</button></div></Card>
     {c&&<Modal title={c==='clear'?'Clear all data?':'Load demo data?'} onClose={()=>setC(null)}><p>{c==='clear'?'This removes every transaction, budget and goal.':'This replaces your current data with sample data.'}</p><div style={{display:'flex',gap:10,justifyContent:'flex-end'}}><button className="btn sec" onClick={()=>setC(null)}>Cancel</button><button className={'btn '+(c==='clear'?'dan':'')} onClick={()=>{setDb(c==='clear'?blank():demo());setC(null)}}>{c==='clear'?'Clear everything':'Load demo'}</button></div></Modal>}</Page>;
 }
@@ -389,18 +416,37 @@ function App({user}){
     <aside className={open?'open':''}><h1>Paisa<span>.</span></h1><div className="who">@{user.displayName||user.email.split('@')[0]}</div>{NAV.map(n=><button key={n[0]} className={'nav '+(pg===n[0]?'on':'')} onClick={()=>go(n[0])}><Ic n={n[2]}/>{n[1]}</button>)}</aside>
     <main><div className="top"><button className="btn sec sm" aria-label="Menu" onClick={()=>setOpen(!open)}><Ic n="menu"/></button>Paisa</div>{msg&&<div className="sync">{msg}</div>}{ready?V[pg]:<div className="empty">Loading your data…</div>}</main></div>;
 }
+function Reset({back}){
+  const [e,setE]=useState('');const [m,setM]=useState(null);const [busy,setBusy]=useState(false);
+  const send=async()=>{
+    const mail=e.trim();
+    if(!/^\S+@\S+\.\S+$/.test(mail))return setM(['err','Enter a valid email address.']);
+    setBusy(true);setM(null);
+    try{await auth.sendPasswordResetEmail(mail);setM(['ok','If an account uses that email, a reset link is on its way. Check your spam folder too.'])}
+    catch(x){setM(['err',x.code==='auth/network-request-failed'?'No internet connection.':'Could not send the email. Please try again.'])}
+    setBusy(false);
+  };
+  return <div className="login"><div className="card"><h1>Reset password</h1>
+    <p className="sub">Enter the recovery email you added in Settings.</p>
+    <label>Email<input type="email" value={e} onChange={ev=>setE(ev.target.value)} onKeyDown={ev=>{if(ev.key==='Enter')send()}} autoComplete="email"/></label>
+    {m&&<div className={m[0]==='err'?'err':'tip good'}>{m[1]}</div>}
+    <button className="btn" style={{width:'100%'}} disabled={busy} onClick={send}>{busy?'Please wait…':'Send reset link'}</button>
+    <p style={{textAlign:'center',marginBottom:0}}><button className="btn sec sm" onClick={back}>Back to log in</button></p></div></div>;
+}
 function Login(){
   const [mode,setMode]=useState('in');const [u,setU]=useState('');const [p,setP]=useState('');const [p2,setP2]=useState('');const [e,setE]=useState('');const [busy,setBusy]=useState(false);
   const up=mode==='up';
+  if(mode==='reset')return <Reset back={()=>setMode('in')}/>;
   const go=async()=>{
-    const name=u.trim();
-    if(!/^[A-Za-z0-9_]{3,20}$/.test(name))return setE('Username must be 3–20 letters, numbers or underscores.');
+    const name=u.trim();const isMail=!up&&name.includes('@');
+    if(isMail){if(!/^\S+@\S+\.\S+$/.test(name))return setE('Enter a valid email address.')}
+    else if(!/^[A-Za-z0-9_]{3,20}$/.test(name))return setE('Username must be 3–20 letters, numbers or underscores.');
     if(p.length<6)return setE('Password must be at least 6 characters.');
     if(up&&p!==p2)return setE('Passwords do not match.');
     setE('');setBusy(true);
     try{
       if(up){const c=await auth.createUserWithEmailAndPassword(toEmail(name),p);await c.user.updateProfile({displayName:name})}
-      else await auth.signInWithEmailAndPassword(toEmail(name),p);
+      else await auth.signInWithEmailAndPassword(isMail?name:toEmail(name),p);
     }catch(x){const c=x.code||'';
       setE(c==='auth/email-already-in-use'?'That username is taken. Try another.':['auth/invalid-credential','auth/user-not-found','auth/wrong-password','auth/invalid-login-credentials'].includes(c)?'Wrong username or password.':c==='auth/too-many-requests'?'Too many attempts. Wait a few minutes and try again.':c==='auth/network-request-failed'?'No internet connection.':c==='auth/operation-not-allowed'?'Email/Password sign-in is not turned on in Firebase yet.':'Something went wrong. Please try again.')}
     setBusy(false);
@@ -408,12 +454,13 @@ function Login(){
   const key=ev=>{if(ev.key==='Enter')go()};
   return <div className="login"><div className="card">
     <h1>Paisa<span>.</span></h1><p className="sub">{up?'Create your account':'Log in to your expense tracker'}</p>
-    <label>Username<input value={u} onChange={ev=>setU(ev.target.value)} onKeyDown={key} autoCapitalize="none" autoComplete="username"/></label>
+    <label>{up?'Username':'Username or email'}<input value={u} onChange={ev=>setU(ev.target.value)} onKeyDown={key} autoCapitalize="none" autoComplete="username"/></label>
     <label>Password<input type="password" value={p} onChange={ev=>setP(ev.target.value)} onKeyDown={key} autoComplete={up?'new-password':'current-password'}/></label>
     {up&&<label>Confirm password<input type="password" value={p2} onChange={ev=>setP2(ev.target.value)} onKeyDown={key} autoComplete="new-password"/></label>}
-    {up&&<p className="mut" style={{fontSize:13}}>Remember your password. It cannot be recovered if you forget it.</p>}
+    {up&&<p className="mut" style={{fontSize:13}}>After signing up, add a recovery email in Settings so you can reset your password if you forget it.</p>}
     {e&&<p className="err">{e}</p>}
     <button className="btn" style={{width:'100%'}} disabled={busy} onClick={go}>{busy?'Please wait…':up?'Create account':'Log in'}</button>
+    {!up&&<p style={{textAlign:'center'}}><button className="btn sec sm" onClick={()=>setMode('reset')}>Forgot password?</button></p>}
     <p style={{textAlign:'center',marginBottom:0}}><button className="btn sec sm" onClick={()=>{setMode(up?'in':'up');setE('')}}>{up?'I already have an account':'Create a new account'}</button></p></div></div>;
 }
 function Root(){
