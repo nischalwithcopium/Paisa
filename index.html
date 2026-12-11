@@ -394,6 +394,12 @@ function App({user}){
   const [db,setDb]=useState(()=>{try{const s=localStorage.getItem(LK);if(s)return JSON.parse(s)}catch(e){}return blank()});
   const [pg,setPg]=useState('dash');const [open,setOpen]=useState(false);
   const [ready,setReady]=useState(false);const [cloud,setCloud]=useState(false);const [msg,setMsg]=useState('');
+  useEffect(()=>{ // reserve this account's username if it was created before the registry existed
+    const nm=(user.displayName||((user.email||'').endsWith('@paisa.local')?user.email.split('@')[0]:'')).toLowerCase();
+    let done=false;try{done=!!localStorage.getItem('paisa-claim-'+uid)}catch(e){}
+    if(done||!/^[a-z0-9_]{3,20}$/.test(nm))return;
+    fs.collection('usernames').doc(nm).set({uid}).then(()=>{try{localStorage.setItem('paisa-claim-'+uid,'1')}catch(e){}}).catch(()=>{});
+  },[uid]);
   useEffect(()=>{fs.collection('users').doc(uid).get().then(s=>{if(s.exists&&s.data().db)setDb(JSON.parse(s.data().db));setCloud(true);setReady(true)}).catch(()=>{setMsg('Could not reach the server. Changes are saved on this device only. Reload when you are online to sync.');setReady(true)})},[uid]);
   useEffect(()=>{if(!ready)return;try{localStorage.setItem(LK,JSON.stringify(db))}catch(e){}
     if(!cloud)return;
@@ -433,7 +439,8 @@ function Reset({back}){
     <button className="btn" style={{width:'100%'}} disabled={busy} onClick={send}>{busy?'Please wait…':'Send reset link'}</button>
     <p style={{textAlign:'center',marginBottom:0}}><button className="btn sec sm" onClick={back}>Back to log in</button></p></div></div>;
 }
-function Login(){
+const SIGNUP={busy:false}; // true while a new account is being created, so the app does not open early
+function Login({onDone}){
   const [mode,setMode]=useState('in');const [u,setU]=useState('');const [p,setP]=useState('');const [p2,setP2]=useState('');const [e,setE]=useState('');const [busy,setBusy]=useState(false);
   const up=mode==='up';
   if(mode==='reset')return <Reset back={()=>setMode('in')}/>;
@@ -445,7 +452,19 @@ function Login(){
     if(up&&p!==p2)return setE('Passwords do not match.');
     setE('');setBusy(true);
     try{
-      if(up){const c=await auth.createUserWithEmailAndPassword(toEmail(name),p);await c.user.updateProfile({displayName:name})}
+      if(up){
+        SIGNUP.busy=true;
+        try{
+          const c=await auth.createUserWithEmailAndPassword(toEmail(name),p);
+          // Reserve the username permanently. If it is already reserved, undo the new account.
+          try{await fs.collection('usernames').doc(name.toLowerCase()).set({uid:c.user.uid})}
+          catch(x){await c.user.delete().catch(()=>{});
+            setE(x.code==='permission-denied'?'That username is taken. Try another.':'Could not finish signing up. Check your connection and try again.');setBusy(false);return}
+          try{localStorage.setItem('paisa-claim-'+c.user.uid,'1')}catch(x){}
+          await c.user.updateProfile({displayName:name}).catch(()=>{});
+          onDone(auth.currentUser);
+        }finally{SIGNUP.busy=false}
+      }
       else await auth.signInWithEmailAndPassword(isMail?name:toEmail(name),p);
     }catch(x){const c=x.code||'';
       setE(c==='auth/email-already-in-use'?'That username is taken. Try another.':['auth/invalid-credential','auth/user-not-found','auth/wrong-password','auth/invalid-login-credentials'].includes(c)?'Wrong username or password.':c==='auth/too-many-requests'?'Too many attempts. Wait a few minutes and try again.':c==='auth/network-request-failed'?'No internet connection.':c==='auth/operation-not-allowed'?'Email/Password sign-in is not turned on in Firebase yet.':'Something went wrong. Please try again.')}
@@ -465,10 +484,10 @@ function Login(){
 }
 function Root(){
   const [user,setUser]=useState(undefined);
-  useEffect(()=>FB_READY?auth.onAuthStateChanged(x=>setUser(x||null)):undefined,[]);
+  useEffect(()=>FB_READY?auth.onAuthStateChanged(x=>{if(!SIGNUP.busy)setUser(x||null)}):undefined,[]);
   if(!FB_READY)return <div className="login"><div className="card"><h3>Firebase is not set up yet</h3><p>Open <b>index.html</b>, find the <b>FB</b> block near the top of the script, and paste in the values from your Firebase web app config.</p></div></div>;
   if(user===undefined)return <div className="empty">Loading…</div>;
-  return user?<App key={user.uid} user={user}/>:<Login/>;
+  return user?<App key={user.uid} user={user}/>:<Login onDone={u=>setUser(u)}/>;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(<Root/>);
 </script>

@@ -1,6 +1,6 @@
 // Service worker: makes Paisa work offline.
 // Bump CACHE when you change index.html so users get the new version.
-const CACHE = 'paisa-v3';
+const CACHE = 'paisa-v4';
 const HOSTS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
