@@ -56,11 +56,15 @@ small,.mut{color:var(--mut)}
 .seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:14px}.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:inherit;font-weight:800;color:var(--mut);cursor:pointer}.seg .on{background:var(--navy);color:#fff}
 .empty{text-align:center;padding:28px;color:var(--mut)}
 svg text{fill:var(--mut);font-size:10px;font-family:inherit}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--navy)}.login .card{width:100%;max-width:380px}.login h1{margin:0 0 4px;font-size:28px;font-weight:800}.login h1 span{color:#E5A93B}.who{color:#B9C6DA;font-size:13px;margin:-10px 10px 16px}.sync{background:#FFEFC2;color:#8A6200;padding:8px 12px;border-radius:10px;margin-bottom:12px;font-weight:600;font-size:13px}
 @media(max-width:800px){aside{position:fixed;z-index:40;left:-240px;transition:.25s;padding-top:calc(20px + env(safe-area-inset-top,0px))}aside.open{left:0}.top{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:800}main{padding:16px 14px 40px}.g2{grid-template-columns:1fr}.hero .big{font-size:30px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
 </head>
 <body>
@@ -81,10 +85,14 @@ const monthKey=off=>{const d=new Date();d.setMonth(d.getMonth()-off,1);return is
 const weekKey=s=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
 const keyOf=(s,p)=>p==='year'?s.slice(0,4):p==='month'?s.slice(0,7):weekKey(s);
 
-/* Storage layer: swap these two functions for an API/database later */
-const KEY='paisa-v1';
-const loadDb=()=>{try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return demo()};
-const saveDb=db=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+/* Storage layer: Firebase Auth (username login) + Firestore (one document per user) */
+const FB={apiKey:'PASTE_API_KEY',authDomain:'PASTE_AUTH_DOMAIN',projectId:'PASTE_PROJECT_ID',appId:'PASTE_APP_ID'};
+const FB_READY=!FB.apiKey.startsWith('PASTE');
+let auth,fs;
+if(FB_READY){firebase.initializeApp(FB);auth=firebase.auth();fs=firebase.firestore();}
+const KEY='paisa-v2';
+// Firebase only supports email sign-in, so a username becomes a private pseudo-email.
+const toEmail=u=>u.toLowerCase()+'@paisa.local';
 const blank=()=>({tx:[],budgets:{_total:0},goals:[],target:0,demo:false});
 function demo(){
   const t=[];const add=(o,d,type,cat,amount,desc)=>t.push({id:uid(),type,cat,amount,desc,date:monthKey(o)+'-'+String(d).padStart(2,'0')});
@@ -344,19 +352,26 @@ function Reports({d}){
       <Card><h3>Summary for this {p}</h3><div className="row"><span className="grow">Income</span><b className="yel">{fmt(cur.inc)}</b></div><div className="row"><span className="grow">Expenses</span><b className="red">{fmt(cur.exp)}</b></div><div className="row"><span className="grow">Net savings</span><b>{fmt(cur.inc-cur.exp)}</b></div><div className="row"><span className="grow">Highest spending</span><b>{cats[0]?cats[0].n+' ('+fmt(cats[0].v)+')':'—'}</b></div></Card>
       <Card><h3>All-time totals</h3><div className="row"><span className="grow">Total income</span><b className="yel">{fmt(d.income)}</b></div><div className="row"><span className="grow">Total expenses</span><b className="red">{fmt(d.spent)}</b></div><div className="row"><span className="grow">Transactions</span><b>{d.tx.length}</b></div></Card></div></Page>;
 }
-function Settings({d,setDb}){
+function Settings({d,setDb,user,logout}){
   const [c,setC]=useState(null);
   return <Page t="Settings" s="Manage your data. Everything is stored in this browser.">
-    <Card><h3>Data</h3><p className="mut">Currency: Indian Rupee (₹). {d.demo?'You are viewing demo data.':''}</p>
+    <Card><h3>Account</h3><p className="mut">Signed in as <b>{user.displayName||user.email.split('@')[0]}</b>. Your data syncs to your account on every device.</p><button className="btn sec" onClick={logout}>Log out</button></Card><div style={{height:16}}/><Card><h3>Data</h3><p className="mut">Currency: Indian Rupee (₹). {d.demo?'You are viewing demo data.':''}</p>
       <div style={{display:'flex',gap:10,flexWrap:'wrap'}}><button className="btn" onClick={()=>setC('demo')}>Load demo data</button><button className="btn dan" onClick={()=>setC('clear')}>Clear all data</button></div></Card>
     {c&&<Modal title={c==='clear'?'Clear all data?':'Load demo data?'} onClose={()=>setC(null)}><p>{c==='clear'?'This removes every transaction, budget and goal.':'This replaces your current data with sample data.'}</p><div style={{display:'flex',gap:10,justifyContent:'flex-end'}}><button className="btn sec" onClick={()=>setC(null)}>Cancel</button><button className={'btn '+(c==='clear'?'dan':'')} onClick={()=>{setDb(c==='clear'?blank():demo());setC(null)}}>{c==='clear'?'Clear everything':'Load demo'}</button></div></Modal>}</Page>;
 }
 
 /* ---------- app shell ---------- */
 const NAV=[['dash','Dashboard','dash'],['inc','Add Income','plus'],['exp','Add Expense','minus'],['tx','Transactions','list'],['cal','Calendar','cal'],['budget','Budget Planner','wallet'],['savings','Savings','pig'],['goals','My Financial Goals','goal'],['tips','Budget Tips','bulb'],['rep','Reports & Analytics','chart'],['set','Settings','gear']];
-function App(){
-  const [db,setDb]=useState(loadDb);const [pg,setPg]=useState('dash');const [open,setOpen]=useState(false);
-  useEffect(()=>saveDb(db),[db]);
+function App({user}){
+  const uid=user.uid,LK=KEY+'-'+uid;
+  const [db,setDb]=useState(()=>{try{const s=localStorage.getItem(LK);if(s)return JSON.parse(s)}catch(e){}return blank()});
+  const [pg,setPg]=useState('dash');const [open,setOpen]=useState(false);
+  const [ready,setReady]=useState(false);const [cloud,setCloud]=useState(false);const [msg,setMsg]=useState('');
+  useEffect(()=>{fs.collection('users').doc(uid).get().then(s=>{if(s.exists&&s.data().db)setDb(JSON.parse(s.data().db));setCloud(true);setReady(true)}).catch(()=>{setMsg('Could not reach the server. Changes are saved on this device only. Reload when you are online to sync.');setReady(true)})},[uid]);
+  useEffect(()=>{if(!ready)return;try{localStorage.setItem(LK,JSON.stringify(db))}catch(e){}
+    if(!cloud)return;
+    const t=setTimeout(()=>fs.collection('users').doc(uid).set({db:JSON.stringify(db),updated:Date.now()}).then(()=>setMsg('')).catch(()=>setMsg('Could not sync your latest change. It will retry on your next change.')),600);
+    return()=>clearTimeout(t)},[db,ready,cloud]);
   const d=useMemo(()=>{
     const income=sum(db.tx.filter(t=>t.type==='income').map(t=>t.amount)),spent=sum(db.tx.filter(t=>t.type==='expense').map(t=>t.amount));
     const alloc=sum(db.goals.map(g=>g.saved)),b3=buckets(db.tx,'month',3);
@@ -369,12 +384,46 @@ function App(){
     saveGoal:g=>setDb(x=>({...x,goals:x.goals.some(o=>o.id===g.id)?x.goals.map(o=>o.id===g.id?g:o):[...x.goals,g]})),
     delGoal:id=>setDb(x=>({...x,goals:x.goals.filter(o=>o.id!==id)}))};
   const go=p=>{setPg(p);setOpen(false);window.scrollTo(0,0)};
-  const V={dash:<Dashboard d={d} go={go}/>,inc:<Entry type="income" d={d} api={api}/>,exp:<Entry type="expense" d={d} api={api}/>,tx:<Transactions d={d} api={api}/>,cal:<Calendar d={d}/>,budget:<BudgetPage d={d} setDb={setDb}/>,savings:<Savings d={d} setDb={setDb} api={api}/>,goals:<Goals d={d} api={api}/>,tips:<Tips d={d}/>,rep:<Reports d={d}/>,set:<Settings d={d} setDb={setDb}/>};
+  const V={dash:<Dashboard d={d} go={go}/>,inc:<Entry type="income" d={d} api={api}/>,exp:<Entry type="expense" d={d} api={api}/>,tx:<Transactions d={d} api={api}/>,cal:<Calendar d={d}/>,budget:<BudgetPage d={d} setDb={setDb}/>,savings:<Savings d={d} setDb={setDb} api={api}/>,goals:<Goals d={d} api={api}/>,tips:<Tips d={d}/>,rep:<Reports d={d}/>,set:<Settings d={d} setDb={setDb} user={user} logout={()=>auth.signOut()}/>};
   return <div className="app">
-    <aside className={open?'open':''}><h1>Paisa<span>.</span></h1>{NAV.map(n=><button key={n[0]} className={'nav '+(pg===n[0]?'on':'')} onClick={()=>go(n[0])}><Ic n={n[2]}/>{n[1]}</button>)}</aside>
-    <main><div className="top"><button className="btn sec sm" aria-label="Menu" onClick={()=>setOpen(!open)}><Ic n="menu"/></button>Paisa</div>{V[pg]}</main></div>;
+    <aside className={open?'open':''}><h1>Paisa<span>.</span></h1><div className="who">@{user.displayName||user.email.split('@')[0]}</div>{NAV.map(n=><button key={n[0]} className={'nav '+(pg===n[0]?'on':'')} onClick={()=>go(n[0])}><Ic n={n[2]}/>{n[1]}</button>)}</aside>
+    <main><div className="top"><button className="btn sec sm" aria-label="Menu" onClick={()=>setOpen(!open)}><Ic n="menu"/></button>Paisa</div>{msg&&<div className="sync">{msg}</div>}{ready?V[pg]:<div className="empty">Loading your data…</div>}</main></div>;
 }
-ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+function Login(){
+  const [mode,setMode]=useState('in');const [u,setU]=useState('');const [p,setP]=useState('');const [p2,setP2]=useState('');const [e,setE]=useState('');const [busy,setBusy]=useState(false);
+  const up=mode==='up';
+  const go=async()=>{
+    const name=u.trim();
+    if(!/^[A-Za-z0-9_]{3,20}$/.test(name))return setE('Username must be 3–20 letters, numbers or underscores.');
+    if(p.length<6)return setE('Password must be at least 6 characters.');
+    if(up&&p!==p2)return setE('Passwords do not match.');
+    setE('');setBusy(true);
+    try{
+      if(up){const c=await auth.createUserWithEmailAndPassword(toEmail(name),p);await c.user.updateProfile({displayName:name})}
+      else await auth.signInWithEmailAndPassword(toEmail(name),p);
+    }catch(x){const c=x.code||'';
+      setE(c==='auth/email-already-in-use'?'That username is taken. Try another.':['auth/invalid-credential','auth/user-not-found','auth/wrong-password','auth/invalid-login-credentials'].includes(c)?'Wrong username or password.':c==='auth/too-many-requests'?'Too many attempts. Wait a few minutes and try again.':c==='auth/network-request-failed'?'No internet connection.':c==='auth/operation-not-allowed'?'Email/Password sign-in is not turned on in Firebase yet.':'Something went wrong. Please try again.')}
+    setBusy(false);
+  };
+  const key=ev=>{if(ev.key==='Enter')go()};
+  return <div className="login"><div className="card">
+    <h1>Paisa<span>.</span></h1><p className="sub">{up?'Create your account':'Log in to your expense tracker'}</p>
+    <label>Username<input value={u} onChange={ev=>setU(ev.target.value)} onKeyDown={key} autoCapitalize="none" autoComplete="username"/></label>
+    <label>Password<input type="password" value={p} onChange={ev=>setP(ev.target.value)} onKeyDown={key} autoComplete={up?'new-password':'current-password'}/></label>
+    {up&&<label>Confirm password<input type="password" value={p2} onChange={ev=>setP2(ev.target.value)} onKeyDown={key} autoComplete="new-password"/></label>}
+    {up&&<p className="mut" style={{fontSize:13}}>Remember your password. It cannot be recovered if you forget it.</p>}
+    {e&&<p className="err">{e}</p>}
+    <button className="btn" style={{width:'100%'}} disabled={busy} onClick={go}>{busy?'Please wait…':up?'Create account':'Log in'}</button>
+    <p style={{textAlign:'center',marginBottom:0}}><button className="btn sec sm" onClick={()=>{setMode(up?'in':'up');setE('')}}>{up?'I already have an account':'Create a new account'}</button></p></div></div>;
+}
+function Root(){
+  const [user,setUser]=useState(undefined);
+  useEffect(()=>FB_READY?auth.onAuthStateChanged(x=>setUser(x||null)):undefined,[]);
+  if(!FB_READY)return <div className="login"><div className="card"><h3>Firebase is not set up yet</h3><p>Open <b>index.html</b>, find the <b>FB</b> block near the top of the script, and paste in the values from your Firebase web app config.</p></div></div>;
+  if(user===undefined)return <div className="empty">Loading…</div>;
+  return user?<App key={user.uid} user={user}/>:<Login/>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Root/>);
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>

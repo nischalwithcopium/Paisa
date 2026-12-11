@@ -1,6 +1,7 @@
 // Service worker: makes Paisa work offline.
 // Bump CACHE when you change index.html so users get the new version.
-const CACHE = 'paisa-v1';
+const CACHE = 'paisa-v2';
+const HOSTS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -18,6 +19,9 @@ self.addEventListener('activate', e => {
 // Serve from cache first, refresh in the background (also caches React/Babel/fonts from CDNs).
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const u = new URL(e.request.url);
+  // Never cache Firebase auth/database calls; only our files and static CDN scripts.
+  if (u.origin !== self.location.origin && !HOSTS.includes(u.hostname)) return;
   e.respondWith(
     caches.open(CACHE).then(cache =>
       cache.match(e.request).then(hit => {
