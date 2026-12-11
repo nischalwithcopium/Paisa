@@ -6,58 +6,62 @@
 <meta name="claude:search" content="A personal finance app for tracking income, expenses, budgets, savings and future goals in rupees. Has a dashboard, calendar, budget table, goal planner with monthly savings recommendations, tips and charts. Similar to Mint or Walnut. Navy, red and yellow design.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#142B4A">
+<meta name="theme-color" content="#0E4B3B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Paisa">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--navy:#142B4A;--red:#E74C3C;--yel:#FFC857;--bg:#F4F6F9;--card:#fff;--ink:#142B4A;--mut:#6B7A90;--line:#E3E8EF;--side:#142B4A}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1A2E;--card:#16294A;--ink:#EAF0F8;--mut:#9DB0C8;--line:#243A5E;--side:#0A1628}}
-:root[data-theme="dark"]{--bg:#0C1A2E;--card:#16294A;--ink:#EAF0F8;--mut:#9DB0C8;--line:#243A5E;--side:#0A1628}
+/* Money-notebook theme: deep green, ink, ruled lines, one red margin rule on the balance card */
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--navy:#0E4B3B;--red:#C0432F;--yel:#D9B44A;--inc:#1F7A4F;--warn:#946500;--bg:#EEF2EE;--card:#FFFFFF;--ink:#17211C;--mut:#5F6F66;--line:#D5DDD6;--side:#0B3A2E}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--navy:#1B6B55;--inc:#4FB487;--warn:#E0BC5B;--bg:#0F1713;--card:#17231D;--ink:#E7EEE9;--mut:#93A69B;--line:#27382F;--side:#08120D}}
+:root[data-theme="dark"]{--navy:#1B6B55;--inc:#4FB487;--warn:#E0BC5B;--bg:#0F1713;--card:#17231D;--ink:#E7EEE9;--mut:#93A69B;--line:#27382F;--side:#08120D}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-size:15px}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Source Sans 3',system-ui,sans-serif;font-size:16px;font-variant-numeric:tabular-nums}
 #root{min-height:100%}
 .app{display:flex;min-height:100vh}
-aside{width:230px;background:var(--side);color:#fff;padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
-aside h1{font-size:20px;margin:4px 10px 20px;font-weight:800}aside h1 span{color:var(--yel)}
-.nav{display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border:0;background:none;color:#B9C6DA;font:inherit;font-weight:600;border-radius:10px;cursor:pointer;text-align:left;transition:.15s}
-.nav:hover{background:rgba(255,255,255,.08);color:#fff}.nav.on{background:var(--yel);color:var(--navy)}
-main{flex:1;min-width:0;padding:24px 28px 48px;max-width:1200px}
+aside{width:232px;background:var(--side);color:#fff;padding:22px 0;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+aside h1{font:700 24px 'Source Serif 4',Georgia,serif;margin:0 22px 22px}aside h1 span{color:var(--yel)}
+.nav{display:flex;gap:12px;align-items:center;width:100%;padding:10px 22px;border:0;border-left:3px solid transparent;background:none;color:#A9C2B6;font:inherit;font-weight:600;cursor:pointer;text-align:left;transition:background .15s}
+.nav:hover{background:rgba(255,255,255,.06);color:#fff}.nav.on{background:rgba(255,255,255,.09);color:#fff;border-left-color:var(--yel)}
+main{flex:1;min-width:0;padding:28px 32px 56px;max-width:1200px}
 .top{display:none}
-h2{font-size:26px;margin:0 0 4px;font-weight:800}.sub{color:var(--mut);margin:0 0 20px}
-h3{font-size:16px;margin:0 0 12px;font-weight:800}
+h2,h3,.num,.big{font-family:'Source Serif 4',Georgia,serif}
+h2{font-size:30px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}.sub{color:var(--mut);margin:0 0 22px}
+h3{font-size:18px;margin:0 0 12px;font-weight:700}
 .grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(20,43,74,.07);min-width:0}
-.hero{background:var(--navy);color:#fff}.hero .big{font-size:36px;font-weight:800;margin:6px 0}
-.lab{color:var(--mut);font-size:13px;font-weight:600}.hero .lab{color:#B9C6DA}
-.num{font-size:22px;font-weight:800;margin-top:4px}
-.red{color:var(--red)}.yel{color:#B8860B}@media(prefers-color-scheme:dark){.yel{color:var(--yel)}}
-.btn{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer;background:var(--yel);color:var(--navy);transition:.15s}
-.btn:hover{filter:brightness(.95);transform:translateY(-1px)}.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}.btn.dan{background:var(--red);color:#fff}.btn.sm{padding:6px 10px;font-size:13px}
-input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;min-width:0}
+.hero{background:var(--navy);color:#fff;border-color:var(--navy);position:relative;padding-left:54px}
+.hero::before{content:"";position:absolute;left:34px;top:0;bottom:0;width:2px;background:#E0705B}
+.hero .big{font-size:38px;font-weight:700;margin:6px 0}
+.lab{color:var(--mut);font-size:14px;font-weight:600}.hero .lab{color:#B8D3C7}
+.num{font-size:24px;font-weight:700;margin-top:4px}
+.red{color:var(--red)}.yel{color:var(--inc)}
+.btn{border:0;border-radius:4px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--navy);color:#fff;transition:filter .15s}
+.btn:hover{filter:brightness(1.12)}.btn:disabled{opacity:.6;cursor:default}.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.dan{background:var(--red);color:#fff}.btn.sm{padding:6px 10px;font-size:14px}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);width:100%}
 input:focus,select:focus,.btn:focus-visible,.nav:focus-visible{outline:2px solid var(--yel);outline-offset:1px}
-label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:12px}label>*{margin-top:4px}
-.err{color:var(--red);font-size:12px;font-weight:600}
-.bar{height:10px;background:var(--bg);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;transition:width .4s}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin-bottom:12px}label>*{margin-top:4px}
+.err{color:var(--red);font-size:13px;font-weight:600}
+.bar{height:8px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;transition:width .4s}
 .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
-.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}.grow{flex:1;min-width:0}.grow b,.grow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:1px;flex-shrink:0}.grow{flex:1;min-width:0}.grow b,.grow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 small,.mut{color:var(--mut)}
-.pill{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:800;white-space:nowrap}
-.ok{background:#DDF3E6;color:#1E7A45}.warn{background:#FFEFC2;color:#8A6200}.over{background:#FADBD8;color:#B03A2E}
-.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-size:13px}
+.pill{padding:2px 8px;border:1.5px solid currentColor;border-radius:3px;font-size:13px;font-weight:700;white-space:nowrap}
+.ok{color:var(--inc)}.warn{color:var(--warn)}.over{color:var(--red)}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-size:14px}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal>div{min-height:62px;border-radius:10px;padding:5px;font-size:12px;background:var(--bg);border:2px solid transparent;cursor:pointer;overflow:hidden}
-.cal .h{min-height:0;background:none;text-align:center;font-weight:800;color:var(--mut);cursor:default}.cal .has{background:rgba(255,200,87,.25)}.cal .sel{border-color:var(--navy)}.cal .tdy b{color:var(--red)}
-.modal{position:fixed;inset:0;background:rgba(10,22,40,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.modal .card{width:100%;max-width:440px;max-height:90vh;overflow:auto}
-.tip{border-left:4px solid var(--yel);padding:10px 14px;background:var(--bg);border-radius:0 10px 10px 0;margin-bottom:10px;font-weight:600}.tip.bad{border-color:var(--red)}.tip.good{border-color:#2E9E5E}
-.seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:14px}.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:inherit;font-weight:800;color:var(--mut);cursor:pointer}.seg .on{background:var(--navy);color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal>div{min-height:62px;border-radius:3px;padding:5px;font-size:12px;background:var(--card);border:1px solid var(--line);cursor:pointer;overflow:hidden}
+.cal .h{min-height:0;background:none;border:0;text-align:center;font-weight:700;color:var(--mut);cursor:default}.cal .has{background:rgba(31,122,79,.12)}.cal .sel{border:2px solid var(--navy)}.cal .tdy b{color:var(--red)}
+.modal{position:fixed;inset:0;background:rgba(6,18,12,.62);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.modal .card{width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.tip{border-left:3px solid var(--yel);padding:10px 14px;background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:10px;font-weight:600}.tip.bad{border-left-color:var(--red)}.tip.good{border-left-color:var(--inc)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;margin-bottom:14px;overflow:hidden}.seg button{border:0;background:none;padding:7px 14px;font:inherit;font-weight:700;color:var(--mut);cursor:pointer}.seg .on{background:var(--navy);color:#fff}
 .empty{text-align:center;padding:28px;color:var(--mut)}
 svg text{fill:var(--mut);font-size:10px;font-family:inherit}
-.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--navy)}.login .card{width:100%;max-width:380px}.login h1{margin:0 0 4px;font-size:28px;font-weight:800}.login h1 span{color:#E5A93B}.who{color:#B9C6DA;font-size:13px;margin:-10px 10px 16px}.sync{background:#FFEFC2;color:#8A6200;padding:8px 12px;border-radius:10px;margin-bottom:12px;font-weight:600;font-size:13px}
-@media(max-width:800px){aside{position:fixed;z-index:40;left:-240px;transition:.25s;padding-top:calc(20px + env(safe-area-inset-top,0px))}aside.open{left:0}.top{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:800}main{padding:16px 14px 40px}.g2{grid-template-columns:1fr}.hero .big{font-size:30px}}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--side)}.login .card{width:100%;max-width:380px}.login h1{margin:0 0 4px;font:700 30px 'Source Serif 4',Georgia,serif}.login h1 span{color:var(--yel)}.who{color:#A9C2B6;font-size:14px;margin:-12px 22px 16px}.sync{background:var(--card);border:1px solid var(--yel);border-left-width:3px;padding:8px 12px;margin-bottom:12px;font-weight:600;font-size:14px}
+@media(max-width:800px){aside{position:fixed;z-index:40;left:-250px;transition:.25s;padding-top:calc(22px + env(safe-area-inset-top,0px))}aside.open{left:0}.top{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:700}main{padding:16px 14px 40px}.g2{grid-template-columns:1fr}.hero .big{font-size:32px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -74,7 +78,7 @@ const {useState,useMemo,useEffect}=React;
 /* ---------- constants & helpers ---------- */
 const INC=['Salary','Freelancing','Business','Gift','Other'];
 const EXP=['Food','Shopping','Transportation','Education','Entertainment','Bills','Healthcare','Rent','Other'];
-const COL=['#142B4A','#E74C3C','#FFC857','#3E6FB0','#8FA8C8','#B03A2E','#D9A21B','#5B7DB1','#9AA5B4'];
+const COL=['#1F7A4F','#C0432F','#D9B44A','#2F6F8F','#7FA896','#8A5A2B','#A68A2E','#4F6D7A','#9AA59E'];
 const fmt=n=>(n<0?'-':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const TODAY=iso(new Date());
@@ -152,8 +156,8 @@ function BarChart({data}){
   const mx=Math.max(1,...data.flatMap(d=>[d.inc,d.exp]));const w=400/data.length;
   return <svg viewBox="0 0 400 190" width="100%" role="img" aria-label="Income versus expenses">
     {data.map((d,i)=><g key={d.k}>
-      <rect x={i*w+w*.12} y={160-d.inc/mx*140} width={w*.35} height={d.inc/mx*140} rx="3" fill="#142B4A"/>
-      <rect x={i*w+w*.52} y={160-d.exp/mx*140} width={w*.35} height={d.exp/mx*140} rx="3" fill="#E74C3C"/>
+      <rect x={i*w+w*.12} y={160-d.inc/mx*140} width={w*.35} height={d.inc/mx*140} rx="3" fill="#1F7A4F"/>
+      <rect x={i*w+w*.52} y={160-d.exp/mx*140} width={w*.35} height={d.exp/mx*140} rx="3" fill="#C0432F"/>
       <text x={i*w+w/2} y="178" textAnchor="middle">{d.l}</text></g>)}
     <line x1="0" x2="400" y1="160" y2="160" stroke="currentColor" opacity=".15"/>
     <text x="0" y="10">{fmt(mx)}</text></svg>;
@@ -163,8 +167,8 @@ function LineChart({data}){
   const pts=v.map((x,i)=>[data.length>1?i*w:200,90-x/mx*70]);
   return <svg viewBox="0 0 400 190" width="100%" role="img" aria-label="Savings trend">
     <line x1="0" x2="400" y1="90" y2="90" stroke="currentColor" opacity=".15"/>
-    <polyline points={pts.map(p=>p.join(',')).join(' ')} fill="none" stroke="#FFC857" strokeWidth="3"/>
-    {pts.map((p,i)=><g key={i}><circle cx={p[0]} cy={p[1]} r="4" fill="#142B4A"/><text x={p[0]} y="182" textAnchor="middle">{data[i].l}</text></g>)}</svg>;
+    <polyline points={pts.map(p=>p.join(',')).join(' ')} fill="none" stroke="#D9B44A" strokeWidth="3"/>
+    {pts.map((p,i)=><g key={i}><circle cx={p[0]} cy={p[1]} r="4" fill="#1F7A4F"/><text x={p[0]} y="182" textAnchor="middle">{data[i].l}</text></g>)}</svg>;
 }
 function Donut({items}){
   const tot=sum(items.map(i=>i.v));let off=0;const R=15.9;
@@ -175,7 +179,7 @@ function Donut({items}){
 }
 function TxRow({t,onEdit,onDel}){
   const inc=t.type==='income';
-  return <div className="row"><i className="dot" style={{background:inc?'#FFC857':'#E74C3C'}}/>
+  return <div className="row"><i className="dot" style={{background:inc?'#1F7A4F':'#C0432F'}}/>
     <div className="grow"><b>{t.desc}</b><small>{t.cat} · {fd(t.date)}</small></div>
     <b className={inc?'yel':'red'}>{inc?'+':'-'}{fmt(t.amount)}</b>
     {onEdit&&<><button className="btn sec sm" aria-label="Edit" onClick={()=>onEdit(t)}><Ic n="edit" s={14}/></button><button className="btn sec sm" aria-label="Delete" onClick={()=>onDel(t)}><Ic n="trash" s={14}/></button></>}</div>;
@@ -214,12 +218,12 @@ function Dashboard({d,go}){
     </div>
     <div className="grid g2" style={{marginBottom:16}}>
       <Card><h3>Monthly budget</h3><div className="lab">Spent {fmt(cur.exp)} of {mb?fmt(mb):'—'}</div>
-        {mb?<><div className="num" style={{margin:'6px 0 10px'}} >{fmt(mb-cur.exp)} <small>remaining</small></div><Bar pct={cur.exp/mb*100} color={cur.exp>mb?'#E74C3C':'#142B4A'}/></>:<Empty text="No monthly budget yet."><button className="btn sm" onClick={()=>go('budget')}>Set a budget</button></Empty>}</Card>
-      <Card><h3>Savings progress this month</h3>{d.target?<><div className="num yel">{fmt(Math.max(0,cur.inc-cur.exp))} <small>of {fmt(d.target)} target</small></div><div style={{marginTop:10}}><Bar pct={sp} color="#FFC857"/></div></>:<Empty text="Set a monthly savings target."><button className="btn sm" onClick={()=>go('savings')}>Set target</button></Empty>}</Card>
+        {mb?<><div className="num" style={{margin:'6px 0 10px'}} >{fmt(mb-cur.exp)} <small>remaining</small></div><Bar pct={cur.exp/mb*100} color={cur.exp>mb?'#C0432F':'#1F7A4F'}/></>:<Empty text="No monthly budget yet."><button className="btn sm" onClick={()=>go('budget')}>Set a budget</button></Empty>}</Card>
+      <Card><h3>Savings progress this month</h3>{d.target?<><div className="num yel">{fmt(Math.max(0,cur.inc-cur.exp))} <small>of {fmt(d.target)} target</small></div><div style={{marginTop:10}}><Bar pct={sp} color="#D9B44A"/></div></>:<Empty text="Set a monthly savings target."><button className="btn sm" onClick={()=>go('savings')}>Set target</button></Empty>}</Card>
     </div>
     <div className="grid g2">
-      <Card><h3>Income vs expenses</h3>{d.tx.length?<BarChart data={bk}/>:<Empty text="Add transactions to see your chart."/>}<small>Navy = income, red = expenses</small></Card>
-      <Card><h3>Upcoming goals</h3>{goals.length?goals.map(g=>{const c=goalCalc(g,d.surplus);return <div key={g.id} style={{marginBottom:12}}><div style={{display:'flex',justifyContent:'space-between'}}><b>{g.name}</b><small>{fd(g.date)}</small></div><Bar pct={c.pct} color="#FFC857"/></div>}):<Empty text="Nothing planned yet."><button className="btn sm" onClick={()=>go('goals')}>Add a goal</button></Empty>}</Card>
+      <Card><h3>Income vs expenses</h3>{d.tx.length?<BarChart data={bk}/>:<Empty text="Add transactions to see your chart."/>}<small>Green = income, red = expenses</small></Card>
+      <Card><h3>Upcoming goals</h3>{goals.length?goals.map(g=>{const c=goalCalc(g,d.surplus);return <div key={g.id} style={{marginBottom:12}}><div style={{display:'flex',justifyContent:'space-between'}}><b>{g.name}</b><small>{fd(g.date)}</small></div><Bar pct={c.pct} color="#D9B44A"/></div>}):<Empty text="Nothing planned yet."><button className="btn sm" onClick={()=>go('goals')}>Add a goal</button></Empty>}</Card>
       <Card><h3>Recent transactions</h3>{recent.length?recent.map(t=><TxRow key={t.id} t={t}/>):<Empty text="No transactions yet."/>}<button className="btn sec sm" onClick={()=>go('tx')}>View all</button></Card>
     </div></Page>;
 }
@@ -273,7 +277,7 @@ function BudgetPage({d,setDb}){
   const rows=EXP.filter(c=>d.budgets[c]>0);const mb=d.budgets._total;
   return <Page t="Budget planner" s="Set limits for this month. Spent amounts come from your real transactions.">
     <div className="grid g2" style={{marginBottom:16}}><Card><h3>Monthly spending budget</h3><label>Total budget (₹)<input type="number" min="0" defaultValue={mb||''} key={mb} onBlur={e=>setB('_total',e.target.value)} placeholder="e.g. 30000"/></label>
-      {mb>0&&<><Bar pct={tot/mb*100} color={tot>mb?'#E74C3C':'#142B4A'}/><p>{fmt(tot)} spent · <b className={mb-tot<0?'red':''}>{fmt(mb-tot)} remaining</b></p></>}</Card>
+      {mb>0&&<><Bar pct={tot/mb*100} color={tot>mb?'#C0432F':'#1F7A4F'}/><p>{fmt(tot)} spent · <b className={mb-tot<0?'red':''}>{fmt(mb-tot)} remaining</b></p></>}</Card>
       <Card><h3>Warnings</h3>{[...(mb>0&&tot>mb?[['bad','Total spending is over your monthly budget.']]:mb>0&&tot>=mb*.8?[['','You have used over 80% of your monthly budget.']]:[]),...rows.filter(c=>spent(c)/d.budgets[c]>=.8).map(c=>[spent(c)>d.budgets[c]?'bad':'',`${c}: ${spent(c)>d.budgets[c]?'over budget by '+fmt(spent(c)-d.budgets[c]):'close to the limit'}.`])].map((w,i)=><div key={i} className={'tip '+w[0]}>{w[1]}</div>)}
         {!(mb>0&&tot>=mb*.8)&&!rows.some(c=>spent(c)/d.budgets[c]>=.8)&&<small>All budgets are healthy.</small>}</Card></div>
     <Card><h3>Category budgets</h3><div className="tbl"><table><thead><tr><th>Category</th><th>Budget (₹)</th><th>Spent</th><th>Remaining</th><th>Status</th></tr></thead><tbody>
@@ -288,9 +292,9 @@ function Savings({d,setDb,api}){
       <Card><div className="lab">Available balance</div><div className={'num '+(d.free<0?'red':'')}>{fmt(d.free)}</div></Card>
       <Card><div className="lab">Saved this month</div><div className={'num '+(ms<0?'red':'')}>{fmt(ms)}</div></Card></div>
     <div className="grid g2"><Card><h3>Monthly savings target</h3><label>Target (₹)<input type="number" min="0" defaultValue={d.target||''} key={d.target} onBlur={e=>setDb(x=>({...x,target:Math.max(0,parseFloat(e.target.value)||0)}))} placeholder="e.g. 8000"/></label>
-      {d.target>0&&<><Bar pct={Math.max(0,ms)/d.target*100} color="#FFC857"/><p>{Math.round(Math.max(0,ms)/d.target*100)}% of target reached this month</p></>}</Card>
+      {d.target>0&&<><Bar pct={Math.max(0,ms)/d.target*100} color="#D9B44A"/><p>{Math.round(Math.max(0,ms)/d.target*100)}% of target reached this month</p></>}</Card>
       <Card><h3>Savings trend</h3>{d.tx.length?<LineChart data={bk}/>:<Empty text="No data yet."/>}</Card></div>
-    <Card cls=""><h3>Goal savings</h3>{d.goals.length?d.goals.map(g=><div key={g.id} style={{marginBottom:12}}><div style={{display:'flex',justifyContent:'space-between'}}><b>{g.name}</b><span>{fmt(g.saved)} / {fmt(g.cost)}</span></div><Bar pct={g.saved/g.cost*100} color="#FFC857"/></div>):<Empty text="Add a goal to start setting money aside."/>}</Card></Page>;
+    <Card cls=""><h3>Goal savings</h3>{d.goals.length?d.goals.map(g=><div key={g.id} style={{marginBottom:12}}><div style={{display:'flex',justifyContent:'space-between'}}><b>{g.name}</b><span>{fmt(g.saved)} / {fmt(g.cost)}</span></div><Bar pct={g.saved/g.cost*100} color="#D9B44A"/></div>):<Empty text="Add a goal to start setting money aside."/>}</Card></Page>;
 }
 function Goals({d,api}){
   const [form,setForm]=useState(null);const [add,setAdd]=useState(null);const [del,setDel]=useState(null);
@@ -300,7 +304,7 @@ function Goals({d,api}){
     <button className="btn" style={{marginBottom:16}} onClick={()=>setForm({...blankG})}>+ New goal</button>
     {goals.length?<div className="grid g2">{goals.map(g=>{const c=goalCalc(g,d.surplus);return <Card key={g.id}>
       <div style={{display:'flex',justifyContent:'space-between',gap:8}}><h3>{g.name}</h3><span className={'pill '+(g.pri==='High'?'over':g.pri==='Medium'?'warn':'ok')}>{g.pri}</span></div>
-      <Bar pct={c.pct} color="#FFC857"/><p className="mut" style={{margin:'6px 0 12px'}}>{Math.round(c.pct)}% saved · target {fd(g.date)}</p>
+      <Bar pct={c.pct} color="#D9B44A"/><p className="mut" style={{margin:'6px 0 12px'}}>{Math.round(c.pct)}% saved · target {fd(g.date)}</p>
       {[['Goal amount',fmt(g.cost)],['Already saved',fmt(g.saved)],['Remaining',fmt(c.rem)],['Time left',c.months+' month'+(c.months>1?'s':'')],['Monthly saving needed',fmt(c.monthly)],['Weekly saving needed','≈ '+fmt(c.weekly)]].map(r=><div key={r[0]} className="row" style={{padding:'6px 0'}}><span className="grow mut">{r[0]}</span><b>{r[1]}</b></div>)}
       {c.tip?<div className={'tip '+(c.rem?'bad':'good')} style={{marginTop:10}}>{c.tip}</div>:<div className="tip good" style={{marginTop:10}}>On track with your current surplus.</div>}
       <div style={{display:'flex',gap:8,marginTop:6}}><button className="btn sm" onClick={()=>setAdd({g,v:'',e:''})}>Add savings</button><button className="btn sec sm" onClick={()=>setForm({...g,cost:String(g.cost),saved:String(g.saved)})}>Edit</button><button className="btn sec sm" onClick={()=>setDel(g)}>Delete</button></div></Card>})}</div>
@@ -348,7 +352,7 @@ function Reports({d}){
       <Card><h3>Income vs expenses</h3><BarChart data={bk}/></Card>
       <Card><h3>Spending by category</h3>{cats.length?<Donut items={cats}/>:<Empty text="No expenses in this period."/>}</Card>
       <Card><h3>Savings trend</h3><LineChart data={bk}/></Card>
-      <Card><h3>Budget utilisation (this month)</h3>{util.length?util.map(u=><div key={u.c} style={{marginBottom:10}}><div style={{display:'flex',justifyContent:'space-between'}}><span>{u.c}</span><small>{Math.round(u.s/u.b*100)}%</small></div><Bar pct={u.s/u.b*100} color={u.s>u.b?'#E74C3C':u.s/u.b>=.8?'#FFC857':'#142B4A'}/></div>):<Empty text="Set category budgets to see usage."/>}</Card>
+      <Card><h3>Budget utilisation (this month)</h3>{util.length?util.map(u=><div key={u.c} style={{marginBottom:10}}><div style={{display:'flex',justifyContent:'space-between'}}><span>{u.c}</span><small>{Math.round(u.s/u.b*100)}%</small></div><Bar pct={u.s/u.b*100} color={u.s>u.b?'#C0432F':u.s/u.b>=.8?'#D9B44A':'#1F7A4F'}/></div>):<Empty text="Set category budgets to see usage."/>}</Card>
       <Card><h3>Summary for this {p}</h3><div className="row"><span className="grow">Income</span><b className="yel">{fmt(cur.inc)}</b></div><div className="row"><span className="grow">Expenses</span><b className="red">{fmt(cur.exp)}</b></div><div className="row"><span className="grow">Net savings</span><b>{fmt(cur.inc-cur.exp)}</b></div><div className="row"><span className="grow">Highest spending</span><b>{cats[0]?cats[0].n+' ('+fmt(cats[0].v)+')':'—'}</b></div></Card>
       <Card><h3>All-time totals</h3><div className="row"><span className="grow">Total income</span><b className="yel">{fmt(d.income)}</b></div><div className="row"><span className="grow">Total expenses</span><b className="red">{fmt(d.spent)}</b></div><div className="row"><span className="grow">Transactions</span><b>{d.tx.length}</b></div></Card></div></Page>;
 }
